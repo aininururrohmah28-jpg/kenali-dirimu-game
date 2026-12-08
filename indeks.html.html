@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenali Dirimu: Game Kesadaran Diri Mahasiswa</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* WARNA & FONT: ubah di sini */
+:root{--cream:#F5EFE3;--sage:#9CAF88;--sage-d:#5E7352;--brown:#8B6B4F;--ink:#3B2F26;--blush:#E8C9C0;--butter:#F0DFA8;--sky:#C9DCE3;--paper:#FBF7EE;--ac:#9CAF88;
+--serif:'Fraunces',Georgia,serif;--sans:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);line-height:1.6;font-size:17px;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sage-d);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);line-height:1.15}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px;max-width:960px;margin:0 auto}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.15rem;margin-right:6px}
+.sp{flex:1}
+.pill{background:var(--paper);border:1.5px solid var(--sage);border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600}
+.ib{background:none;border:1.5px solid var(--brown);border-radius:99px;padding:3px 12px;font-size:.85rem}
+#bar{height:4px;background:var(--sage-d);width:0;transition:width .5s}
+main{max-width:900px;margin:0 auto;padding:18px 20px 60px}
+.stage.in{animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.btn{background:var(--sage-d);color:var(--cream);border:0;border-radius:12px;padding:12px 28px;font-weight:700;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}.btn.ghost{background:none;color:var(--ink);border:2px solid var(--brown)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.eyebrow{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;color:var(--brown)}
+/* Pembuka */
+.open{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;min-height:68vh}
+.open h1{font-size:clamp(3.2rem,10vw,5.8rem);letter-spacing:-.03em;color:var(--sage-d)}
+.sub{font-family:var(--serif);font-style:italic;font-size:1.5rem;margin-bottom:12px}
+.open label{display:block;font-weight:600;margin-top:18px}
+input,textarea{width:100%;padding:12px 14px;border:2px solid var(--sage);border-radius:10px;font:inherit;background:var(--paper);color:var(--ink);margin-top:4px}
+.err{color:#a4473d;min-height:1.4em;font-size:.9rem}
+.how{margin:18px 0 0 18px;font-size:.95rem}
+.art svg{width:100%;height:auto}.sway{transform-origin:150px 140px;animation:sw 4s ease-in-out infinite}
+@keyframes sw{50%{transform:rotate(5deg)}}
+/* Intro level */
+.intro{text-align:center;padding:50px 0;min-height:60vh}
+.num{font-family:var(--serif);font-size:1.3rem;color:var(--brown)}
+.intro h2{font-size:clamp(2.4rem,8vw,4.2rem);background:linear-gradient(transparent 62%,var(--ac) 62%);display:inline-block;padding:0 10px}
+.intro .lead{max-width:48ch;margin:16px auto}.intro .row{justify-content:center}
+.bonus{color:var(--sage-d);font-weight:700}
+/* Pertanyaan */
+.qwrap{background:var(--paper);border-radius:6px 28px 6px 28px;padding:26px 28px 28px;border-top:8px solid var(--ac);box-shadow:5px 6px 0 #0001}
+.lbar{height:6px;background:#0001;border-radius:9px;overflow:hidden}.lbar i{display:block;height:100%;background:var(--sage-d);transition:width .5s}
+.step{font-size:.85rem;font-weight:700;color:var(--brown);margin-top:12px}
+.ctx{font-family:var(--serif);font-style:italic;color:var(--brown)}.q{font-size:clamp(1.4rem,4vw,1.9rem);margin:4px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--cream);border:2px solid transparent;border-radius:14px;padding:14px 18px;transition:.2s}
+.opt:hover,.chip:hover{border-color:var(--sage)}.opt.sel,.chip.sel{background:var(--ac);border-color:var(--sage-d)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{background:var(--cream);border:2px solid transparent;border-radius:99px;padding:8px 16px}
+.hint{font-size:.9rem;margin-bottom:8px;color:var(--brown)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.scale button{padding:16px 0;font-size:1.3rem;font-family:var(--serif);background:var(--cream);border:2px solid transparent;border-radius:14px}
+.scale button.sel{background:var(--ac);border-color:var(--sage-d)}.ends{display:flex;justify-content:space-between;font-size:.85rem;margin-top:6px}
+textarea{min-height:110px}
+.fb{margin-top:16px;padding:12px 16px;background:#fff8;border-left:5px solid var(--sage-d);animation:in .4s both}
+.nav{display:flex;justify-content:space-between;margin-top:22px}
+/* Hasil */
+.cert{background:var(--paper);border:3px double var(--brown);padding:30px;text-align:center}
+.cert h2{font-size:clamp(2rem,6vw,3rem);color:var(--sage-d)}.cert h3{margin:20px 0 8px;font-size:1.1rem}
+.aspek{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.aspek div{font-size:.8rem;font-weight:600;text-align:left}.aspek i{display:block;height:8px;border-radius:9px;margin-top:4px;background:#0001;overflow:hidden}.aspek b{display:block;height:100%;background:var(--sage-d)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.tags span{background:var(--blush);border-radius:99px;padding:3px 14px;font-size:.9rem}.tags .g{background:var(--butter)}
+.cert ul{text-align:left;max-width:560px;margin:0 auto;padding-left:20px}
+.motiv{font-family:var(--serif);font-style:italic;font-size:1.2rem;margin-top:20px}.disc{font-size:.82rem;margin-top:14px;opacity:.8}
+details{background:var(--paper);border-radius:10px;padding:10px 16px;margin-top:8px}summary{cursor:pointer;font-weight:700}
+.sec{margin-top:30px}
+.modal{position:fixed;inset:0;background:#3b2f26aa;display:grid;place-items:center;padding:16px;z-index:9}
+.mb{background:var(--cream);max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:24px;border-radius:12px}.mb .x{float:right;background:none;border:1.5px solid var(--brown);border-radius:99px;padding:2px 12px}
+@media(max-width:700px){.open{grid-template-columns:1fr}.art{order:-1;max-width:240px;margin:auto}.qwrap{padding:20px 18px}}
+@media print{.hud,#bar,.noprint{display:none!important}body{background:#fff}.stage.in{animation:none}.cert{border-color:#000}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="hud" id="hud"></div>
+<main><div class="stage" id="stage"></div></main>
+<script>
+/* =========================================================
+   PETUNJUK EDIT
+   - Pertanyaan: ubah array LV di bawah.
+     choice : {t:"choice",c:"konteks",q:"pertanyaan",o:[[teks,umpan balik,tag],...]}
+     multi  : {t:"multi",c:..,q:..,max:3,key:"..",o:["pilihan",...],fb:".."}
+     scale  : {t:"scale",c:..,q:..,lo:"..",hi:"..",fb:".."}
+     text   : {t:"text",c:..,q:..,ph:"contoh isi"}
+   - Warna: variabel :root di CSS.  - Ilustrasi: fungsi art().
+   ========================================================= */
+const COL=["#9CAF88","#E8C9C0","#F0DFA8","#C9DCE3","#D5C2A8"];
+const ASP=["Identitas diri","Emosi","Potensi","Kebiasaan","Masa depan"];
+const LV=[
+{n:"Mengenal Identitas Diri",d:"Kenali gambaran dirimu dan kelebihan yang kamu miliki.",qs:[
+ {t:"choice",c:"Tentang dirimu",q:"Saat berada di lingkungan baru, kamu biasanya...",o:[
+  ["Mudah menyapa dan mengajak orang lain bicara","Kamu cukup nyaman membangun hubungan dengan orang baru."],
+  ["Mengamati keadaan terlebih dahulu","Kamu suka memahami situasi sebelum ikut terlibat."],
+  ["Menunggu orang lain mengajak bicara","Kamu mungkin membutuhkan waktu untuk merasa nyaman."],
+  ["Mencari kegiatan yang menarik untuk dilakukan","Kamu senang terlibat lewat aktivitas."]]},
+ {t:"multi",c:"Kelebihan diri",q:"Pilih dua hal yang paling menggambarkan kelebihanmu.",max:2,key:"kuat",fb:"Kelebihan yang kamu pilih bisa menjadi bekal untuk berkembang.",
+  o:["Mudah memahami perasaan orang lain","Tekun menyelesaikan tugas","Kreatif mencari ide","Mudah menyesuaikan diri","Bertanggung jawab","Teliti","Berani mencoba","Mampu bekerja sama"]}]},
+{n:"Mengenali Emosi",d:"Pahami perasaanmu dan cara kamu merespons situasi sehari-hari.",qs:[
+ {t:"choice",c:"Saat menghadapi hasil yang tidak sesuai harapan",q:"Ketika nilai ujianmu kurang memuaskan, apa yang biasanya kamu lakukan?",o:[
+  ["Mengevaluasi cara belajar dan mencoba memperbaikinya","Kamu berusaha mengubah kekecewaan menjadi langkah perbaikan.","olah"],
+  ["Bercerita kepada teman atau keluarga","Berbagi cerita bisa membantu meringankan perasaan.","cerita"],
+  ["Diam dulu dan membutuhkan waktu sendiri","Kamu memilih menenangkan diri sebelum membicarakannya.","jeda"]]},
+ {t:"choice",c:"Saat terjadi perbedaan pendapat",q:"Ketika berselisih paham dengan teman, kamu cenderung...",o:[
+  ["Menenangkan diri lalu membicarakannya baik-baik","Kamu berusaha menyelesaikan masalah setelah lebih tenang.","olah"],
+  ["Meminta pendapat orang yang dipercaya","Kamu terbuka pada sudut pandang lain.","cerita"],
+  ["Menghindar untuk sementara","Kamu membutuhkan waktu sebelum siap menghadapi masalah.","jeda"]]}]},
+{n:"Menemukan Potensi Diri",d:"Cari tahu kegiatan yang kamu sukai dan kemampuan yang bisa terus diasah.",qs:[
+ {t:"multi",c:"Minat dan kegiatan",q:"Pilih dua kegiatan yang paling kamu sukai.",max:2,key:"minat",fb:"Kegiatan yang kamu sukai bisa menjadi petunjuk untuk mengenali minat dan potensi.",
+  o:["Menulis atau membaca","Menggambar dan mendesain","Berbicara atau menyampaikan pendapat","Mengatur kegiatan","Menggunakan teknologi","Berolahraga","Membantu orang lain","Menganalisis dan memecahkan masalah"]},
+ {t:"choice",c:"Saat bekerja dalam kelompok",q:"Peran yang paling sering kamu ambil dalam kerja kelompok adalah...",o:[
+  ["Memberikan ide atau gagasan","Kamu senang membantu kelompok menemukan gagasan."],
+  ["Mengatur pembagian tugas dan jadwal","Kamu membantu kelompok bekerja lebih terarah."],
+  ["Menjaga komunikasi dan suasana kelompok","Kamu memperhatikan hubungan antaranggota."],
+  ["Mengerjakan bagian tugas sampai selesai","Kamu berusaha memastikan pekerjaan terlaksana."]]}]},
+{n:"Memahami Kebiasaan Diri",d:"Kenali kebiasaan yang sudah membantu dan hal yang masih perlu diperbaiki.",qs:[
+ {t:"choice",c:"Menghadapi tugas",q:"Ketika tugas kuliah mulai menumpuk, kamu biasanya...",o:[
+  ["Membuat daftar tugas dan menentukan prioritas","Kamu mencoba mengatur pekerjaan secara terencana."],
+  ["Mengerjakan tugas yang paling mudah lebih dulu","Kamu memulai dari langkah yang terasa ringan."],
+  ["Menunda sampai mendekati batas pengumpulan","Kebiasaan ini bisa membuat pekerjaan terasa lebih berat.","menunda"],
+  ["Mengerjakan semuanya sekaligus","Kamu punya semangat, tetapi tetap perlu mengatur tenaga.","menunda"]]},
+ {t:"choice",c:"Menghadapi tantangan",q:"Saat mendapat kesempatan mencoba hal baru, kamu cenderung...",o:[
+  ["Mencoba meskipun belum terlalu yakin","Kamu memberi kesempatan pada diri sendiri untuk belajar."],
+  ["Mencari informasi terlebih dahulu","Kamu ingin mempersiapkan diri sebelum mulai."],
+  ["Ragu karena takut melakukan kesalahan","Rasa takut bisa muncul, tetapi dapat dilatih secara bertahap.","percaya"],
+  ["Menolak karena merasa belum mampu","Kamu mungkin perlu memulai dari tantangan yang lebih kecil.","percaya"]]}]},
+{n:"Merancang Diri ke Depan",d:"Tentukan hal yang ingin kamu kembangkan dan mulai dari tindakan sederhana.",qs:[
+ {t:"choice",c:"Fokus pengembangan",q:"Hal apa yang paling ingin kamu tingkatkan dalam waktu dekat?",o:[
+  ["Disiplin belajar dan tanggung jawab akademik","Kamu ingin membangun kebiasaan belajar yang lebih teratur."],
+  ["Kepercayaan diri dan komunikasi","Kamu ingin lebih berani menyampaikan pikiran."],
+  ["Mengelola emosi dan stres","Kamu ingin lebih memahami serta mengatur perasaan."],
+  ["Mengembangkan keterampilan dan minat","Kamu ingin mencoba hal baru dan mengasah kemampuan."]]},
+ {t:"text",c:"Langkah kecil",q:"Tuliskan satu tindakan sederhana yang akan kamu lakukan minggu ini untuk mengembangkan diri.",ph:"Contoh: membuat jadwal belajar setiap malam."}]}];
+const TAG={olah:"mengolah perasaan lewat jeda dan refleksi",cerita:"berbagi cerita dengan orang lain",jeda:"mengambil waktu untuk menenangkan diri"};
+const GL={menunda:"Mengurangi kebiasaan menunda",percaya:"Meningkatkan kepercayaan diri"};
+const REC={menunda:"Pecah tugas menjadi bagian kecil dan mulai dari bagian yang paling mudah.",percaya:"Latih kepercayaan diri dengan menyampaikan pendapat di kelompok kecil terlebih dahulu."};
+const BK=[
+["Apa itu kesadaran diri?","Kesadaran diri adalah kemampuan seseorang untuk mengenali dan memahami dirinya sendiri, termasuk pikiran, perasaan, kelebihan, kekurangan, minat, kebutuhan, serta nilai-nilai yang dianggap penting."],
+["Aspek-aspek kesadaran diri","Kesadaran diri mencakup beberapa hal, yaitu mengenali identitas dan karakter diri, memahami emosi, mengetahui minat dan potensi, menyadari kebiasaan yang perlu diperbaiki, serta memahami tujuan yang ingin dicapai."],
+["Mengapa kesadaran diri penting bagi mahasiswa?","Kesadaran diri membantu mahasiswa mengambil keputusan yang sesuai dengan dirinya, membangun hubungan yang sehat, mengelola emosi dan tekanan kuliah, serta menentukan tujuan akademik maupun pribadi."],
+["Cara meningkatkan kesadaran diri","Kesadaran diri dapat dilatih dengan melakukan refleksi setelah menjalani kegiatan, mengenali dan menuliskan emosi, meminta masukan dari orang yang dipercaya, mencoba kegiatan baru, serta mengevaluasi kebiasaan sehari-hari."],
+["Hubungan kesadaran diri dengan layanan BK","Dalam Bimbingan dan Konseling, kesadaran diri dapat dikembangkan melalui layanan informasi, bimbingan kelompok, konseling individu, dan kegiatan refleksi. Layanan BK membantu mahasiswa memahami dirinya tanpa menghakimi."],
+["Kesimpulan","Mengenal diri bukan berarti harus mengetahui semua hal tentang diri sendiri. Proses ini dilakukan secara bertahap. Dengan memahami diri, mahasiswa dapat menentukan hal yang ingin dipertahankan, diperbaiki, dan dikembangkan."]];
+
+
+/* ===================== STATE ===================== */
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="kenalidirimu_v2";
+let S={v:"open",lv:0,q:0,a:{},name:"",snd:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const key=(i,j)=>i+"."+j;
+const okA=(q,a)=>a!==undefined&&(q.t=="text"?a.trim().length>2:Array.isArray(a)?a.length>0:true);
+/* XP: 10 per jawaban, 15 untuk refleksi tertulis, +20 per level selesai (dihitung ulang, tidak dobel) */
+function stats(){let x=0,tot=0,got=0;const lvp=[];
+ LV.forEach((l,i)=>{let c=0;l.qs.forEach((q,j)=>{tot++;if(okA(q,S.a[key(i,j)])){c++;got++;x+=q.t=="text"?15:10}});lvp.push(c/l.qs.length);if(c==l.qs.length)x+=20});
+ return{x,tot,got,lvp}}
+const rank=x=>x>=160?"Navigator Diri":x>=100?"Penjelajah Diri":"Pemula yang Berani Mulai";
+/* Suara sederhana (WebAudio) */
+let AC;function sfx(f){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||520;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.2);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.2)}catch(e){}}
+function art(){return `<svg viewBox="0 0 300 300" role="img" aria-label="Kepala dengan tunas tumbuh di dalamnya"><circle cx="150" cy="150" r="125" fill="#E8C9C0" opacity=".45"/><path d="M92 280c0-60 25-72 46-82v-26c-26-10-38-46-26-78 12-34 62-46 92-20 22 20 25 50 12 70l14 12-18 12v20c30 10 46 26 46 92z" fill="#FBF7EE" stroke="#3B2F26" stroke-width="3" stroke-linejoin="round"/><g class="sway"><path d="M150 150V96" stroke="#5E7352" stroke-width="4" stroke-linecap="round"/><ellipse cx="132" cy="100" rx="20" ry="9" transform="rotate(-30 132 100)" fill="#9CAF88"/><ellipse cx="170" cy="86" rx="20" ry="9" transform="rotate(30 170 86)" fill="#5E7352"/></g><path d="M130 152h40" stroke="#8B6B4F" stroke-width="4" stroke-linecap="round"/></svg>`}
+function modal(h){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="mb"><button class="x">Tutup</button>${h}</div>`;m.onclick=e=>{if(e.target===m||e.target.classList.contains("x"))m.remove()};document.body.appendChild(m)}
+const bkHTML=()=>`<h2 style="margin-bottom:10px">Layanan BK dan Kesadaran Diri</h2>`+BK.map((b,i)=>`<details ${i==0?"open":""}><summary>${b[0]}</summary><p style="margin-top:6px">${b[1]}</p></details>`).join("");
+
+/* ===================== RENDER ===================== */
+function hud(){const st=stats();
+ $("#hud").innerHTML=`<span class="brand">Kenali Dirimu</span>${S.v=="open"?"":`<span class="pill">Level ${Math.min(S.lv+1,5)}/5</span><span class="pill">${st.x} XP</span>`}<span class="sp"></span><button class="ib" id="bk">Info BK</button><button class="ib" id="sn">Suara: ${S.snd?"nyala":"mati"}</button>`;
+ $("#bar").style.width=(st.got/st.tot*100)+"%";
+ $("#bk").onclick=()=>modal(bkHTML());$("#sn").onclick=()=>{S.snd=S.snd?0:1;save();sfx(660);hud()}}
+function render(anim){hud();const st=$("#stage");document.body.style.setProperty("--ac",COL[Math.min(S.lv,4)]);
+ ({open:ropen,intro:rintro,q:rq,res:rres})[S.v](st);
+ if(anim){st.classList.remove("in");void st.offsetWidth;st.classList.add("in");window.scrollTo({top:0,behavior:"smooth"})}}
+function go(v,lv,q){S.v=v;if(lv!=null)S.lv=lv;if(q!=null)S.q=q;save();render(true)}
+function firstOpen(){for(let i=0;i<LV.length;i++)for(let j=0;j<LV[i].qs.length;j++)if(!okA(LV[i].qs[j],S.a[key(i,j)]))return[i,j];return null}
+
+function ropen(st){const started=Object.keys(S.a).length>0;
+ st.innerHTML=`<div class="open"><div><p class="eyebrow">Game edukatif layanan BK</p><h1>Kenali Dirimu</h1><p class="sub">Permainan Mengenal Diri</p>
+ <p><b>Tema:</b> Meningkatkan Kesadaran Diri Mahasiswa</p>
+ <p style="margin-top:8px">Media permainan ini mengajak mahasiswa mengenali identitas diri, emosi, potensi, kebiasaan, dan rencana pengembangan diri melalui lima tahap singkat.</p>
+ <div class="sec" style="background:var(--paper);padding:16px;border-radius:14px">
+ <h3>Tujuan permainan</h3>
+ <p>Setelah mengikuti permainan ini, mahasiswa diharapkan lebih mampu mengenali kelebihan dan hal yang perlu dikembangkan, memahami respons emosinya, mengetahui minat dan potensi, serta menentukan langkah sederhana untuk memperbaiki diri.</p>
+ <h3 style="margin-top:14px">Petunjuk permainan</h3>
+ <ol class="how"><li>Masukkan nama sebelum memulai permainan.</li><li>Ikuti lima tahap secara berurutan. Setiap tahap berisi dua pertanyaan.</li><li>Pilih jawaban yang paling sesuai dengan keadaan dirimu. Tidak ada jawaban benar atau salah.</li><li>Untuk pertanyaan pilihan lebih dari satu, pilih sesuai jumlah yang diminta.</li><li>Setelah semua pertanyaan selesai, baca materi tentang kesadaran diri di bagian akhir.</li></ol>
+ </div>
+ <label for="nm">Nama pemain</label><input id="nm" maxlength="30" value="${esc(S.name)}" placeholder="Tulis namamu"><p class="err" id="err"></p>
+ <div class="row" style="margin-top:4px"><button class="btn" id="go">${started?"LANJUTKAN":"MULAI"}</button>${started?'<button class="btn ghost" id="rs">Main dari awal</button>':""}</div>
+ <ol class="how"><li>Pilih jawaban yang paling menggambarkan dirimu. Tidak ada jawaban benar atau salah.</li><li>Setiap jawaban memberi XP, dan menyelesaikan level memberi bonus.</li><li>Di akhir kamu mendapat kartu refleksi yang bisa dicetak atau disimpan sebagai PDF.</li></ol></div>
+ <div class="art">${art()}</div></div>`;
+ $("#go").onclick=()=>{const n=$("#nm").value.trim();if(!n){$("#err").textContent="Isi nama dulu ya, supaya kartumu ada namanya.";return}
+  S.name=n;sfx(660);const f=firstOpen();if(!started)go("intro",0,0);else if(f)go("q",f[0],f[1]);else go("res")};
+ const r=$("#rs");if(r)r.onclick=()=>{if(confirm("Hapus semua jawaban dan mulai dari awal?")){S.a={};S.lv=0;S.q=0;go("open")}}}
+function rintro(st){const l=LV[S.lv],prev=S.lv>0&&stats().lvp[S.lv-1]==1;
+ st.innerHTML=`<div class="intro"><p class="num">Level ${S.lv+1}</p><h2>${l.n}</h2><p class="lead">${l.d}</p>${prev?`<p class="bonus">Level ${S.lv} selesai! +20 XP bonus</p>`:""}
+ <div class="row"><button class="btn ghost" id="pv">Kembali</button><button class="btn" id="st">Mulai Level</button></div></div>`;
+ $("#st").onclick=()=>{sfx(740);go("q",null,0)};
+ $("#pv").onclick=()=>S.lv==0?go("open"):go("q",S.lv-1,LV[S.lv-1].qs.length-1)}
+function rq(st){const l=LV[S.lv],q=l.qs[S.q],k=key(S.lv,S.q),a=S.a[k],n=l.qs.length;let b="",fb="";
+ if(q.t=="choice"){b=`<div class="opts">${q.o.map((o,i)=>`<button class="opt${a===i?" sel":""}" data-i="${i}">${o[0]}</button>`).join("")}</div>`;if(a!==undefined)fb=q.o[a][1]}
+ else if(q.t=="multi"){const A=a||[];b=`<p class="hint">Pilih maksimal ${q.max} (${A.length}/${q.max})</p><div class="chips">${q.o.map((o,i)=>`<button class="chip${A.includes(i)?" sel":""}" data-i="${i}">${o}</button>`).join("")}</div>`;if(A.length)fb=q.fb}
+ else if(q.t=="scale"){b=`<div class="scale">${[1,2,3,4,5].map(v=>`<button class="${a===v?"sel":""}" data-i="${v}">${v}</button>`).join("")}</div><div class="ends"><span>${q.lo}</span><span>${q.hi}</span></div>`;if(a)fb=q.fb}
+ else b=`<textarea id="tx" maxlength="240" placeholder="${q.ph}">${esc(a||"")}</textarea>`;
+ st.innerHTML=`<div class="qwrap"><div class="lbar"><i style="width:${stats().lvp[S.lv]*100}%"></i></div><p class="step">${l.n} · ${S.q+1}/${n}</p><p class="ctx">${q.c}</p><h2 class="q">${q.q}</h2>${b}${fb?`<p class="fb">${fb}</p>`:""}
+ <div class="nav"><button class="btn ghost" id="pv">Kembali</button><button class="btn" id="nx" ${okA(q,a)||q.t=="text"?"":"disabled"}>${S.q==n-1?"Selesai level":"Lanjut"}</button></div></div>`;
+ st.querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;
+  if(q.t=="multi"){const A=(S.a[k]||[]).slice(),p=A.indexOf(i);if(p>=0)A.splice(p,1);else if(A.length<q.max)A.push(i);else return;S.a[k]=A}else S.a[k]=i;
+  save();sfx(520);hud();rq(st)});
+ const tx=$("#tx");if(tx)tx.oninput=()=>{S.a[k]=tx.value;save();hud()};
+ $("#nx").onclick=()=>{if(S.q<n-1){sfx(660);go("q",null,S.q+1)}else if(S.lv<4){sfx(880);go("intro",S.lv+1,0)}else{sfx(880);go("res")}};
+ $("#pv").onclick=()=>S.q>0?go("q",null,S.q-1):go("intro")}
+
+/* Ringkasan jawaban */
+const A=(i,j)=>S.a[key(i,j)];
+const mu=(i,j)=>(A(i,j)||[]).map(x=>LV[i].qs[j].o[x]);
+function show(i,j){const q=LV[i].qs[j],a=A(i,j);if(a===undefined||a==="")return "-";return q.t=="choice"?q.o[a][0]:q.t=="multi"?a.map(x=>q.o[x]).join(", "):q.t=="scale"?a+" dari 5":esc(a)}
+function rres(st){const s=stats();
+ const strengths=mu(0,1);
+ const growth=[];
+ const emotionA=A(1,0), emotionB=A(1,1);
+ const emotionTags=[emotionA,emotionB].filter(v=>v!==undefined).map((v,i)=>LV[1].qs[i].o[v][2]).filter(Boolean);
+ const cnt={};emotionTags.forEach(t=>cnt[t]=(cnt[t]||0)+1);
+ const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+ const habits=[A(3,0),A(3,1)];
+ habits.forEach((a,j)=>{if(a!==undefined){const tag=LV[3].qs[j].o[a][2];if(tag&&GL[tag])growth.push(GL[tag])}});
+ const recs=[];
+ growth.forEach(w=>{const tag=Object.keys(GL).find(k=>GL[k]===w);if(tag&&REC[tag])recs.push(REC[tag])});
+ if(!recs.length)recs.push("Pertahankan kebiasaan baik yang sudah kamu miliki dan pilih satu hal kecil untuk terus dikembangkan.");
+ if((A(4,1)||"").trim())recs.push("Langkah kecil yang ingin kamu lakukan: "+esc(A(4,1).trim()));
+ const tg=(arr,c)=>arr.length?arr.map(x=>`<span class="${c||""}">${x}</span>`).join(""):"<span>(belum dipilih)</span>";
+ st.innerHTML=`<div class="cert" id="cert"><p class="eyebrow">Kartu Perjalanan Mengenal Diri</p><h2>${esc(S.name||"Penjelajah")}</h2>
+ <p><b>${rank(s.x)}</b> · ${s.x} XP · ${s.got}/${s.tot} pertanyaan terjawab · ${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</p>
+ <div class="aspek">${ASP.map((a,i)=>`<div>${a}<i><b style="width:${s.lvp[i]*100}%"></b></i></div>`).join("")}</div>
+ <h3>Kelebihan yang kamu kenali</h3><div class="tags">${tg(strengths,"g")}</div>
+ <h3>Hal yang ingin kamu perbaiki</h3><div class="tags">${tg(growth)}</div>
+ ${top?`<h3>Pola respons saat menghadapi emosi</h3><p>Kamu cenderung ${TAG[top]}. Ini hanya gambaran dari pilihanmu, bukan label atau penilaian kepribadian.</p>`:""}
+ <h3>Langkah pengembangan diri</h3><ul>${recs.map(r=>`<li>${r}</li>`).join("")}</ul>
+ <p class="motiv">Mengenal diri adalah proses. Mulailah dari satu hal kecil yang bisa kamu lakukan hari ini.</p>
+ <p class="disc">Hasil permainan ini merupakan bahan refleksi diri, bukan tes psikologi atau diagnosis.</p></div>
+ <div class="sec"><h2>Ringkasan jawabanmu</h2>${LV.map((l,i)=>`<details><summary>Tahap ${i+1}: ${l.n}</summary>${l.qs.map((q,j)=>`<p style="margin-top:6px"><small>${q.q}</small><br><b>${show(i,j)}</b></p>`).join("")}</details>`).join("")}</div>
+ <div class="sec" id="materi">
+ <p class="eyebrow">Baca setelah menyelesaikan permainan</p><h2>Materi: Meningkatkan Kesadaran Diri Mahasiswa</h2>
+ <p style="margin-top:10px">Kesadaran diri merupakan kemampuan untuk mengenali dan memahami keadaan diri sendiri. Hal ini meliputi pikiran, perasaan, karakter, kelebihan, kekurangan, minat, kebutuhan, dan nilai yang dimiliki seseorang.</p>
+ ${BK.map((b,i)=>`<details ${i===0?"open":""}><summary>${b[0]}</summary><p style="margin-top:8px">${b[1]}</p></details>`).join("")}
+ <div class="fb"><b>Refleksi setelah membaca materi:</b><p>Setelah menyelesaikan permainan dan membaca materi ini, coba pikirkan satu kelebihan yang ingin kamu pertahankan dan satu kebiasaan yang ingin kamu perbaiki.</p></div>
+ </div>
+ <div class="sec noprint"><h3>Hubungan dengan layanan BK</h3><p>Materi ini dapat digunakan dalam layanan informasi atau bimbingan kelompok untuk membantu mahasiswa memahami pentingnya mengenali diri dan merencanakan pengembangan diri.</p></div>
+ <div class="row noprint"><button class="btn" id="pr">Cetak / Simpan PDF</button><button class="btn ghost" id="pv">Kembali</button><button class="btn ghost" id="rp">Ulangi permainan</button></div>`;
+ $("#pr").onclick=()=>window.print();
+ $("#pv").onclick=()=>go("q",4,1);
+ $("#rp").onclick=()=>{if(confirm("Ulangi dari awal? Jawaban sekarang akan dihapus.")){S.a={};S.lv=0;S.q=0;go("open")}}}
+window.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+/* Mulai */
+if(S.v=="q"||S.v=="intro"||S.v=="res")S.v=Object.keys(S.a).length||S.v=="intro"?S.v:"open";
+render(true);
+</script>
+</body>
+</html>
